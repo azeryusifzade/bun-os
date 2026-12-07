@@ -1,8 +1,4 @@
 #include "uart_out.h"
-#include "driver/uart.h"
-#include "esp_err.h"
-#include <string.h>
-#include <stdlib.h>
 
 #define UART_PORT       UART_NUM_0
 #define UART_BAUD       115200
@@ -40,14 +36,42 @@ void print_char(char c)
 void print_int(int32_t n)
 {
     char buf[12];
-    itoa(n, buf, 10);
-    print_str(buf);
+    int i = 0;
+    uint32_t num;
+    if (n < 0) 
+    {
+        print_char('-');
+        num = 0u - (uint32_t)n;
+    } 
+    else 
+    {
+        num = (uint32_t)n;
+    }
+    do
+    {
+        buf[i++] = '0' + (num % 10u);
+        num /= 10u;
+    }while (num > 0u);
+    
+
+    while (i > 0)
+    {
+        print_char(buf[--i]);
+    }
 }
 
 void print_hex(uint32_t n)
 {
-    char buf[9];
-    utoa(n, buf, 16);
-    print_str("0x");
-    print_str(buf);
+    static const char hex[] = "0123456789ABCDEF";
+    char buf[10];
+    int idx = 0;
+
+    buf[idx++] = '0';
+    buf[idx++] = 'x';
+
+    for (int i = 28; i >= 0; i -= 4)
+    {
+        buf[idx++] = hex[(n >> i) & 0xFu];
+    }
+    uart_write_bytes(UART_PORT, buf, idx);
 }

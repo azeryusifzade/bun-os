@@ -1,6 +1,9 @@
 #ifndef UART_H
 #define UART_H
 
+#include "driver/uart.h"
+#include "esp_err.h"
+#include <string.h>
 #include <stdint.h>
 
 void uart_init(void);
