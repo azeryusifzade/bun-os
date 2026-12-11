@@ -41,9 +41,9 @@ void cmd_info(void)
     if (esp_flash_get_size(NULL, &flash_size) == ESP_OK)
     {
         print_int(flash_size);
-        print_str(" bytes\r\n");
+        print_str(" bytes\t");
         print_int((S4)(flash_size / 1024));
-        print_str(" KB\r\n");
+        print_str(" KB\t");
         print_int((S4)(flash_size / (1024 * 1024)));
         print_str(" MB\r\n");
     }
