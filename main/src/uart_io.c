@@ -21,7 +21,6 @@ char read_char(void)
     }
 }
 
-
 void uart_init(void)
 {
     const uart_config_t config = 
@@ -38,7 +37,7 @@ void uart_init(void)
     ESP_ERROR_CHECK(uart_driver_install(UART_PORT, UART_RX_BUFFER, UART_TX_BUFFER, 0, NULL, 0));
 }
 
-void print_str(const char *line)
+void print_str(CSTR line)
 {
     if (line == NULL || line[0] == '\0') return;
     uart_write_bytes(UART_PORT, line, strlen(line));
@@ -49,24 +48,24 @@ void print_char(char c)
     uart_write_bytes(UART_PORT, &c, 1);
 }
 
-void print_int(int32_t n)
+void print_int(S4 n)
 {
     char buf[12];
     int i = 0;
-    uint32_t num;
+    U4 num;
     if (n < 0) 
     {
         print_char('-');
-        num = 0u - (uint32_t)n;
+        num = 0u - (U4)n;
     } 
     else 
     {
-        num = (uint32_t)n;
+        num = (U4)n;
     }
     do
     {
         buf[i++] = '0' + (num % 10u);
-        num /= 10u;
+        num = num / 10u;
     }while (num > 0u);
     
 
@@ -76,18 +75,14 @@ void print_int(int32_t n)
     }
 }
 
-void print_hex(uint32_t n)
+void print_hex(U4 n)
 {
-    static const char hex[] = "0123456789ABCDEF";
-    char buf[10];
-    int idx = 0;
-
-    buf[idx++] = '0';
-    buf[idx++] = 'x';
+    const char hex[] = "0123456789ABCDEF";
+    print_str("0x");
 
     for (int i = 28; i >= 0; i -= 4)
     {
-        buf[idx++] = hex[(n >> i) & 0xFu];
+        U4 digit = (n >> i) & 0xF;
+        print_char(hex[digit]);
     }
-    uart_write_bytes(UART_PORT, buf, idx);
 }
