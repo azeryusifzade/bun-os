@@ -1,9 +1,26 @@
-#include "uart_out.h"
+#include "uart_io.h"
 
 #define UART_PORT       UART_NUM_0
 #define UART_BAUD       115200
 #define UART_RX_BUFFER  1024
 #define UART_TX_BUFFER  256
+
+char read_char(void)
+{
+    uint8_t c;
+    
+    for(;;)
+    {
+        int len = uart_read_bytes(UART_PORT, &c, 1, portMAX_DELAY);
+        if (len > 0)
+        {
+            // uart_write_bytes(UART_PORT, &c, 1);
+            // print_str("\r\n");
+            return (char)c;
+        }
+    }
+}
+
 
 void uart_init(void)
 {
@@ -26,7 +43,6 @@ void print_str(const char *line)
     if (line == NULL || line[0] == '\0') return;
     uart_write_bytes(UART_PORT, line, strlen(line));
 }
-
 
 void print_char(char c)
 {
