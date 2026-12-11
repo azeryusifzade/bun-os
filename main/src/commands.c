@@ -6,6 +6,7 @@ void cmd_help(void)
     print_str("\thelp\t\t- Show this help message\r\n");
     print_str("\tclear\t\t- Clear the screen\r\n");
     print_str("\tversion\t\t- Show version information\r\n");
+    print_str("\tinfo\t\t- Show system information\r\n");
 }
 
 void cmd_version(void)
@@ -17,4 +18,45 @@ void cmd_clear(void)
 {
     print_str("\033[2J\033[H");
     print_str("\r\n\r\n\r\n");
+}
+
+void cmd_info(void)
+{
+    esp_chip_info_t chip_info;
+    U4 flash_size;
+
+    esp_chip_info(&chip_info);
+
+    print_str("Chip Info:\r\n");
+   
+    print_str("\tCPU Cores:\t");
+    print_int(chip_info.cores);
+    print_str("\r\n");
+    
+    print_str("\tRevision:\t");
+    print_int(chip_info.revision);
+    print_str("\r\n");
+    
+    print_str("\tFlash Size:\t");
+    if (esp_flash_get_size(NULL, &flash_size) == ESP_OK)
+    {
+        print_int(flash_size);
+        print_str(" bytes\r\n");
+        print_int((S4)(flash_size / 1024));
+        print_str(" KB\r\n");
+        print_int((S4)(flash_size / (1024 * 1024)));
+        print_str(" MB\r\n");
+    }
+    else
+    {
+        print_str("Unknown\r\n");
+    }
+
+    print_str("\tFree Heap:\t");
+    print_int((S4)esp_get_free_heap_size());
+    print_str(" bytes\r\n");
+
+    print_str("\tMinimum Heap:\t");
+    print_int((S4)esp_get_minimum_free_heap_size());
+    print_str(" bytes\r\n");
 }

@@ -18,6 +18,10 @@ static void exec_command(CSTR command)
     {
         cmd_clear();
     }
+    else if (strcmp(command, "info") == 0)
+    {
+        cmd_info();
+    }
     else if(command[0] != '\0')
     {
         print_str("Unknown command: ");
