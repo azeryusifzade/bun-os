@@ -11,7 +11,7 @@ void cmd_help(void)
 
 void cmd_version(void)
 {
-    print_str("\tMini-OS version 1.0\r\n");
+    print_str("\tBun-OS version 1.0\r\n");
 }
 
 void cmd_clear(void)

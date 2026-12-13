@@ -32,7 +32,8 @@ static void exec_command(CSTR command)
 
 void shell_init(void)
 {
-    print_str("Welcome to Mini-OS\r\n");
+    cmd_clear();
+    print_str("Welcome to Bun-OS\r\n");
     print_str("Type help for commands\r\n");
 }
 
