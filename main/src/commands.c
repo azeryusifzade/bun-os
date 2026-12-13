@@ -37,9 +37,9 @@ void cmd_info(void)
     print_str("\r\n");
     
     print_str("\tFlash Size:\t");
-    if (esp_flash_get_size(NULL, &flash_size) == ESP_OK)
+    if (esp_flash_get_size(nullptr, &flash_size) == ESP_OK)
     {
-        print_int(flash_size);
+        print_int((S4)flash_size);
         print_str(" bytes\t");
         print_int((S4)(flash_size / 1024));
         print_str(" KB\t");
@@ -53,9 +53,13 @@ void cmd_info(void)
 
     print_str("\tFree Heap:\t");
     print_int((S4)esp_get_free_heap_size());
-    print_str(" bytes\r\n");
+    print_str(" bytes\t");
+    print_int((S4)(esp_get_free_heap_size() / 1024));
+    print_str(" KB\r\n");
 
     print_str("\tMinimum Heap:\t");
     print_int((S4)esp_get_minimum_free_heap_size());
-    print_str(" bytes\r\n");
+    print_str(" bytes\t");
+    print_int((S4)(esp_get_minimum_free_heap_size() / 1024));
+    print_str(" KB\r\n");
 }
