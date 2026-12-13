@@ -16,8 +16,7 @@ void cmd_version(void)
 
 void cmd_clear(void)
 {
-    print_str("\033[2J\033[H");
-    print_str("\r\n\r\n\r\n");
+    print_str("\033[2J\033[3J\033[H");
 }
 
 void cmd_info(void)
