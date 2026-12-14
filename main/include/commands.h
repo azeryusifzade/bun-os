@@ -7,6 +7,8 @@
 #include "esp_chip_info.h"
 #include "esp_system.h"
 #include "esp_flash.h"
+#include "esp_heap_caps.h"
+#include "esp_timer.h"
 
 void cmd_help(void);
 void cmd_clear(void);
