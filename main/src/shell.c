@@ -22,6 +22,10 @@ static void exec_command(CSTR command)
     {
         cmd_info();
     }
+    else if (strcmp(command, "uptime") == 0)
+    {
+        cmd_uptime();
+    }
     else if(command[0] != '\0')
     {
         print_str("Unknown command: ");

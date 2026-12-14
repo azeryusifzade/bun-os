@@ -14,5 +14,6 @@ void cmd_help(void);
 void cmd_clear(void);
 void cmd_version(void);
 void cmd_info(void);
+void cmd_uptime(void);
 
 #endif

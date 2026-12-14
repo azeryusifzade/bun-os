@@ -12,6 +12,7 @@ A tiny operating system style shell for the ESP32, written in C and built with [
 | `clear`   | Clear the screen         |
 | `version` | Show version information |
 | `info`    | Show system information  |
+| `uptime`    | Show system uptime in seconds  |
 
 ## Requirements
 

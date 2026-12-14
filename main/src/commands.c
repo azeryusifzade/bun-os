@@ -88,3 +88,10 @@ void cmd_info(void)
     print_int((SIZE)heap_caps_get_largest_free_block(MALLOC_CAP_DEFAULT) / 1024);
     print_str(" KB\r\n");
 }
+
+void cmd_uptime(void)
+{
+    print_str("\tUptime:\t");
+    print_int((S8)esp_timer_get_time() / 1000000);
+    print_str(" s\r\n");
+}
