@@ -6,7 +6,7 @@
 #include "types.h"
 #include "driver/uart.h"
 #include "esp_err.h"
-#include <string.h>
+#include "str.h"
 
 void uart_init(void);
 void print_str(CSTR line);

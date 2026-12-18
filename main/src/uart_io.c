@@ -4,6 +4,8 @@
 #define UART_BAUD       115200
 #define UART_RX_BUFFER  1024
 #define UART_TX_BUFFER  256
+#define KEY_ETX         3
+#define KEY_ESC         27
 
 void uart_init(void)
 {
@@ -35,42 +37,34 @@ void print_char(char c)
 void print_int(S4 n)
 {
     char buf[12];
-    int i = 0;
-    U4 num;
-
-    if (n < 0) 
-    {
-        print_char('-');
-        num = 0u - (U4)n;
-    } 
-    else 
-    {
-        num = (U4)n;
-    }
+    SIZE i = sizeof(buf);
+    U4 num = (n < 0) ? (0u - (U4)n) : (U4)n;
 
     do
     {
-        buf[i++] = '0' + (num % 10u);
-        num = num / 10u;
-    }while (num > 0u);
-    
+        buf[--i] = (char)('0' + (num % 10u));
+        num /= 10u;
+    } while (num > 0u);
 
-    while (i > 0)
-    {
-        print_char(buf[--i]);
-    }
+    if (n < 0) buf[--i] = '-';
+
+    uart_write_bytes(UART_PORT, &buf[i], sizeof(buf) - i);
 }
 
 void print_hex(U4 n)
 {
-    const char hex[] = "0123456789ABCDEF";
-    print_str("0x");
+    static const char hex[] = "0123456789ABCDEF";
+    char buf[10];
 
-    for (int i = 28; i >= 0; i -= 4)
+    buf[0] = '0';
+    buf[1] = 'x';
+
+    for (int i = 0; i < 8; i++)
     {
-        U4 digit = (n >> i) & 0xF;
-        print_char(hex[digit]);
+        buf[2 + i] = hex[(n >> (28 - 4 * i)) & 0xFu];
     }
+
+    uart_write_bytes(UART_PORT, buf, sizeof(buf));
 }
 
 char read_char(void)
@@ -93,29 +87,49 @@ char read_char(void)
 SIZE read_line(STR buffer, SIZE capacity)
 {
     if (buffer == NULL || capacity < 2) return 0;
-    SIZE index = 0;
-    static int skip = 0;
 
-    for(;;)
+    static U1 skip_lf = 0;
+    U1 esc = 0;
+    SIZE index = 0;
+
+    for (;;)
     {
         char c = read_char();
-        
-        if (skip)
+
+        if (skip_lf)
         {
-            skip = 0;
+            skip_lf = 0;
             if (c == '\n') continue;
         }
 
-        if (c == '\r')
+        if (esc == 1)
         {
-            skip = 1;
-            buffer[index] = '\0';
-            print_str("\r\n");
-            return index;
+            esc = (c == '[' || c == 'O') ? 2 : 0;
+            continue;
         }
 
-        if (c == '\n')
+        if (esc == 2)
         {
+            if (c >= 0x40 && c <= 0x7E) esc = 0;    // final byte ends the sequence
+            continue;
+        }
+
+        if (c == KEY_ESC)
+        {
+            esc = 1;
+            continue;
+        }
+
+        if (c == KEY_ETX)
+        {
+            print_str("^C\r\n");
+            buffer[0] = '\0';
+            return 0;
+        }
+
+        if (c == '\r' || c == '\n')
+        {
+            skip_lf = (c == '\r');
             buffer[index] = '\0';
             print_str("\r\n");
             return index;
@@ -131,13 +145,10 @@ SIZE read_line(STR buffer, SIZE capacity)
             continue;
         }
 
-        if (c >= 32 && c <= 126)
+        if (c >= 32 && c <= 126 && index < capacity - 1)
         {
-            if (index < capacity - 1)
-            {
-                buffer[index++] = c;
-                print_char(c);
-            }
+            buffer[index++] = c;
+            print_char(c);
         }
     }
 }

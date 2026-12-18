@@ -7,6 +7,7 @@ void cmd_help(void)
     print_str("\tclear\t\t- Clear the screen\r\n");
     print_str("\tversion\t\t- Show version information\r\n");
     print_str("\tinfo\t\t- Show system information\r\n");
+    print_str("\tuptime\t\t- Show system uptime\r\n");
 }
 
 void cmd_version(void)
@@ -44,12 +45,8 @@ void cmd_info(void)
     print_int((U1)chip_info.cores);
     print_str("\r\n");
 
-    print_str("\tUptime:\t\t");
-    print_int((S8)esp_timer_get_time() / 1000000);
-    print_str(" s\r\n");
-    
     print_str("\tFlash size:\t");
-    if (esp_flash_get_size(nullptr, &flash_size) == ESP_OK)
+    if (esp_flash_get_size(NULL, &flash_size) == ESP_OK)
     {
         print_int((S4)flash_size);
         print_str(" bytes\t");
